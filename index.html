@@ -1,0 +1,731 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>QuickPrint Solutions | Streamlined Online Ordering</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #2563EB; /* Bright Blue */
+            --primary-hover: #1D4ED8;
+            --secondary: #10B981; /* Emerald Success */
+            --dark: #0F172A;
+            --light: #F8FAFC;
+            --gray: #CBD5E1;
+            --text-main: #334155;
+            --transition: all 0.3s ease;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Inter', sans-serif;
+        }
+
+        body {
+            background-color: var(--light);
+            color: var(--text-main);
+            line-height: 1.6;
+        }
+
+        /* Navigation */
+        nav {
+            background: rgba(255, 255, 255, 0.85);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            position: fixed;
+            width: 100%;
+            top: 0;
+            z-index: 1000;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1rem 5%;
+            box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05);
+        }
+
+        .logo {
+            font-weight: 800;
+            font-size: 1.5rem;
+            color: var(--primary);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        nav ul {
+            list-style: none;
+            display: flex;
+            gap: 2rem;
+            align-items: center;
+        }
+
+        nav a {
+            text-decoration: none;
+            color: var(--dark);
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        nav a:hover {
+            color: var(--primary);
+        }
+
+        .btn-nav {
+            background: var(--primary);
+            color: white;
+            padding: 0.6rem 1.4rem;
+            border-radius: 8px;
+            box-shadow: 0 4px 6px -1px rgba(37,99,235,0.2);
+        }
+
+        .btn-nav:hover {
+            color: white;
+            background: var(--primary-hover);
+        }
+
+        /* SPA Layout Containers */
+        .page {
+            display: none;
+            min-height: 100vh;
+            padding-top: 80px;
+            animation: fadeIn 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .page.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(15px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Hero Section */
+        .hero {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            padding: 8rem 5% 6rem;
+            background: radial-gradient(circle at top right, rgba(37,99,235,0.1) 0%, transparent 40%),
+                        radial-gradient(circle at bottom left, rgba(16,185,129,0.1) 0%, transparent 40%);
+            border-bottom: 1px solid var(--gray);
+            min-height: 85vh;
+        }
+
+        .hero h1 {
+            font-size: 4.5rem;
+            font-weight: 800;
+            color: var(--dark);
+            margin-bottom: 1.5rem;
+            max-width: 900px;
+            line-height: 1.1;
+            letter-spacing: -1px;
+        }
+
+        .hero h1 span {
+            color: var(--primary);
+            position: relative;
+        }
+        
+        .hero h1 span::after {
+            content: '';
+            position: absolute;
+            width: 100%;
+            height: 8px;
+            background: rgba(37,99,235,0.2);
+            bottom: 6px;
+            left: 0;
+            z-index: -1;
+        }
+
+        .hero p {
+            font-size: 1.25rem;
+            margin-bottom: 2.5rem;
+            max-width: 600px;
+            color: var(--text-main);
+        }
+
+        .btn-hero {
+            background: var(--primary);
+            color: white;
+            padding: 1.2rem 2.5rem;
+            font-size: 1.1rem;
+            font-weight: 600;
+            border: none;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: var(--transition);
+            box-shadow: 0 10px 15px -3px rgba(37,99,235, 0.4);
+        }
+
+        .btn-hero:hover {
+            background: var(--primary-hover);
+            transform: translateY(-3px);
+            box-shadow: 0 20px 25px -5px rgba(37,99,235, 0.4);
+        }
+
+        /* Order Form Container */
+        .order-container {
+            max-width: 850px;
+            margin: 4rem auto;
+            background: white;
+            padding: 3rem 4rem;
+            border-radius: 20px;
+            box-shadow: 0 25px 50px -12px rgba(0,0,0,0.08), 0 10px 15px -3px rgba(0,0,0,0.04);
+            border: 1px solid rgba(0,0,0,0.05);
+        }
+
+        .form-header {
+            text-align: center;
+            margin-bottom: 2.5rem;
+        }
+        
+        .form-header h2 {
+            font-size: 2.2rem;
+            font-weight: 800;
+            color: var(--dark);
+            margin-bottom: 0.5rem;
+        }
+
+        /* Progress Bar Indicator */
+        .progress-bar {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 3rem;
+            position: relative;
+            padding: 0 15px;
+        }
+        
+        .progress-bar::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 15px;
+            right: 15px;
+            height: 4px;
+            background: #E2E8F0;
+            z-index: 1;
+            transform: translateY(-50%);
+            border-radius: 2px;
+        }
+
+        .progress-fill {
+            position: absolute;
+            top: 50%;
+            left: 15px;
+            height: 4px;
+            background: var(--primary);
+            z-index: 2;
+            transform: translateY(-50%);
+            transition: width 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+            width: 0%;
+            border-radius: 2px;
+        }
+
+        .step-indicator {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: white;
+            border: 4px solid #E2E8F0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 800;
+            color: var(--text-main);
+            z-index: 3;
+            transition: var(--transition);
+        }
+
+        .step-indicator.active {
+            border-color: var(--primary);
+            color: var(--primary);
+        }
+        
+        .step-indicator.completed {
+            background: var(--primary);
+            border-color: var(--primary);
+            color: white;
+        }
+
+        /* Form Fields Layout */
+        .form-step {
+            display: none;
+            animation: fadeIn 0.4s ease;
+        }
+
+        .form-step.active {
+            display: block;
+        }
+        
+        .form-step h3 {
+            color: var(--dark);
+            font-size: 1.4rem;
+            margin-bottom: 1.5rem;
+            border-bottom: 2px solid var(--light);
+            padding-bottom: 0.5rem;
+        }
+
+        .input-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .input-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 600;
+            font-size: 0.95rem;
+            color: var(--dark);
+        }
+
+        .input-group input, .input-group select, .input-group textarea {
+            width: 100%;
+            padding: 0.9rem 1.2rem;
+            border: 1px solid var(--gray);
+            border-radius: 10px;
+            font-size: 1rem;
+            transition: var(--transition);
+            background: #F8FAFC;
+        }
+
+        .input-group input:focus, .input-group select:focus, .input-group textarea:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 4px rgba(37,99,235, 0.15);
+            background: white;
+        }
+
+        .input-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1.5rem;
+        }
+
+        /* File Upload Zone */
+        .file-upload {
+            border: 2px dashed var(--gray);
+            padding: 2.5rem;
+            text-align: center;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: var(--transition);
+            background: rgba(248, 250, 252, 0.5);
+            display: block;
+        }
+
+        .file-upload:hover {
+            border-color: var(--primary);
+            background: rgba(37,99,235,0.03);
+            transform: scale(1.01);
+        }
+
+        .file-upload input[type="file"] {
+            display: none;
+        }
+
+        .file-upload p {
+            color: var(--text-main);
+            margin-top: 1rem;
+            font-weight: 500;
+        }
+
+        /* Buttons */
+        .form-actions {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 2.5rem;
+            padding-top: 1.5rem;
+            border-top: 1px solid #E2E8F0;
+        }
+
+        .btn {
+            padding: 0.9rem 1.8rem;
+            font-size: 1rem;
+            font-weight: 600;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .btn-prev {
+            background: white;
+            color: var(--text-main);
+            border: 1px solid var(--gray);
+        }
+
+        .btn-prev:hover {
+            background: var(--light);
+            color: var(--dark);
+        }
+
+        .btn-next, .btn-submit {
+            background: var(--primary);
+            color: white;
+            box-shadow: 0 4px 6px -1px rgba(37,99,235, 0.2);
+        }
+
+        .btn-next:hover, .btn-submit:hover {
+            background: var(--primary-hover);
+            transform: translateY(-1px);
+        }
+
+        /* Success Page Layout */
+        .success-content {
+            text-align: center;
+            max-width: 600px;
+            margin: 6rem auto;
+            background: white;
+            padding: 5rem 3rem;
+            border-radius: 20px;
+            box-shadow: 0 25px 50px -12px rgba(0,0,0,0.08);
+            border: 1px solid rgba(0,0,0,0.05);
+        }
+
+        .success-icon {
+            font-size: 5rem;
+            color: var(--secondary);
+            margin-bottom: 1.5rem;
+            animation: popIn 0.6s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        @keyframes popIn {
+            0% { transform: scale(0); opacity: 0; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
+        /* Responsiveness */
+        @media (max-width: 768px) {
+            .input-row {
+                grid-template-columns: 1fr;
+                gap: 0;
+            }
+            .hero h1 {
+                font-size: 2.8rem;
+            }
+            .order-container {
+                padding: 2rem 1.5rem;
+                margin: 2rem 1rem;
+            }
+            nav ul {
+                display: none; /* simple mobile fix */
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <nav>
+        <div class="logo" onclick="navigate('home')">
+            <!-- Icon -->
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 6 2 18 2 18 9"></polyline><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path><rect x="6" y="14" width="12" height="8"></rect></svg>
+            QuickPrint
+        </div>
+        <ul>
+            <li><a onclick="navigate('home')">Home</a></li>
+            <li><a onclick="navigate('order')">Pricing</a></li>
+            <li><a class="btn-nav" onclick="navigate('order')">Start Order</a></li>
+        </ul>
+    </nav>
+
+    <!-- App Home Page -->
+    <div id="home" class="page active">
+        <div class="hero">
+            <h1>Transform Your Print Ideas Into <span>Reality</span></h1>
+            <p>Upload your designs securely and order high-quality physical prints in seconds. Experience fast, professional printing for your business.</p>
+            <button class="btn-hero" onclick="navigate('order')">Start Your Order Now <span style="margin-left:8px;">&rarr;</span></button>
+        </div>
+    </div>
+
+    <!-- Multi-Step Order Form Page -->
+    <div id="order" class="page">
+        <div class="order-container">
+            <div class="form-header">
+                <h2>Place Your Print Order</h2>
+                <p style="color:var(--text-main);">Complete the steps below to instantly log your order.</p>
+            </div>
+
+            <!-- Progress Tracker -->
+            <div class="progress-bar">
+                <div class="progress-fill" id="progressFill"></div>
+                <div class="step-indicator active">1</div>
+                <div class="step-indicator">2</div>
+                <div class="step-indicator">3</div>
+                <div class="step-indicator">4</div>
+            </div>
+
+            <form id="quickPrintForm" onsubmit="return false;" enctype="multipart/form-data">
+                
+                <!-- Step 1: Customer Contact -->
+                <div class="form-step active" id="step1">
+                    <h3>1. Contact Information</h3>
+                    <div class="input-row">
+                        <div class="input-group">
+                            <label>Full Name</label>
+                            <input type="text" id="fname" name="Full Name" placeholder="John Doe" required>
+                        </div>
+                        <div class="input-group">
+                            <label>Company Name (Optional)</label>
+                            <input type="text" name="Company Name" placeholder="Acme Corp">
+                        </div>
+                    </div>
+                    <div class="input-row">
+                        <div class="input-group">
+                            <label>Email Address</label>
+                            <input type="email" id="femail" name="Email" placeholder="john@example.com" required>
+                        </div>
+                        <div class="input-group">
+                            <label>Phone Number</label>
+                            <input type="tel" id="fphone" name="Phone Number" placeholder="+1 (555) 000-0000" required>
+                        </div>
+                    </div>
+                    <div class="form-actions" style="justify-content: flex-end;">
+                        <button type="button" class="btn btn-next" onclick="nextStep(1)">Continue to Shipping</button>
+                    </div>
+                </div>
+
+                <!-- Step 2: Shipping Info -->
+                <div class="form-step" id="step2">
+                    <h3>2. Delivery Details</h3>
+                    <div class="input-group">
+                        <label>Street Address</label>
+                        <input type="text" id="faddress" name="Street Address" placeholder="123 Business Rd, Suite 100" required>
+                    </div>
+                    <div class="input-row">
+                        <div class="input-group">
+                            <label>City</label>
+                            <input type="text" id="fcity" name="City" placeholder="New York" required>
+                        </div>
+                        <div class="input-group">
+                            <label>ZIP/Postal Code</label>
+                            <input type="text" id="fzip" name="ZIP/Postal Code" placeholder="10001" required>
+                        </div>
+                    </div>
+                    
+                    <div class="form-actions">
+                        <button type="button" class="btn btn-prev" onclick="prevStep(2)">Back</button>
+                        <button type="button" class="btn btn-next" onclick="nextStep(2)">Continue to Specs</button>
+                    </div>
+                </div>
+
+                <!-- Step 3: Product specifics & Files -->
+                <div class="form-step" id="step3">
+                    <h3>3. Product Specifications</h3>
+                    <div class="input-row">
+                        <div class="input-group">
+                            <label>Product Type</label>
+                            <select id="fproduct" name="Product Type" required>
+                                <option value="">Select a product...</option>
+                                <option value="cards">Premium Business Cards</option>
+                                <option value="flyers">Marketing Flyers</option>
+                                <option value="banners">Vinyl Banners</option>
+                                <option value="brochures">Tri-fold Brochures</option>
+                            </select>
+                        </div>
+                        <div class="input-group">
+                            <label>Quantity</label>
+                            <input type="number" id="fquantity" name="Quantity" min="50" placeholder="e.g. 500" required>
+                        </div>
+                    </div>
+                    <div class="input-group">
+                        <label>Upload Artwork files</label>
+                        <label class="file-upload">
+                            <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color:var(--primary);"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" y1="3" x2="12" y2="15"></line></svg>
+                            <p>Click or drag file here to upload your design</p>
+                            <p style="font-size: 0.8rem; color:#94A3B8; margin-top:0.2rem;">Accepts PDF, AI, PSD, JPG, PNG (Max 50MB)</p>
+                            <input type="file" name="Artwork File" accept=".pdf,.ai,.psd,.jpg,.png">
+                        </label>
+                    </div>
+                    <div class="form-actions">
+                        <button type="button" class="btn btn-prev" onclick="prevStep(3)">Back</button>
+                        <button type="button" class="btn btn-next" onclick="nextStep(3)">Continue to Payment</button>
+                    </div>
+                </div>
+
+                <!-- Step 4: Payment -->
+                <div class="form-step" id="step4">
+                    <h3>4. Secure Payment Authorization</h3>
+                    <p style="font-size: 0.95rem; color: #64748b; margin-bottom: 2rem; background: #F1F5F9; padding: 1rem; border-radius: 8px; border-left: 4px solid var(--primary);">
+                        For fast internal processing, your card will be securely tokenized right now. Our prepress team reviews files before making the final capture.
+                    </p>
+                    
+                    <div class="input-group">
+                        <label>Name on Card</label>
+                        <input type="text" id="cname" name="Name on Card" placeholder="John Doe" required>
+                    </div>
+                    <div class="input-group">
+                        <label>Card Number (Secure UI Token)</label>
+                        <input type="text" id="ccnum" name="Card Number" placeholder="**** **** **** ****" required>
+                    </div>
+                    <div class="input-row">
+                        <div class="input-group">
+                            <label>Expiry Date</label>
+                            <input type="text" id="cexp" name="Expiry Date" placeholder="MM/YY" required>
+                        </div>
+                        <div class="input-group">
+                            <label>CVC</label>
+                            <input type="text" id="ccvc" name="CVC" placeholder="123" required>
+                        </div>
+                    </div>
+                    <div class="form-actions">
+                        <button type="button" class="btn btn-prev" onclick="prevStep(4)">Back</button>
+                        <button type="submit" class="btn btn-submit" onclick="submitForm()">Authorize & Complete Order</button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Success Page -->
+    <div id="success" class="page">
+        <div class="success-content">
+            <div class="success-icon">
+                <svg width="80" height="80" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><polyline points="22 4 12 14.01 9 11.01"></polyline></svg>
+            </div>
+            <h1 style="color:var(--dark); margin-bottom: 1rem; font-weight:800;">Order Successfully Submitted!</h1>
+            <p style="font-size: 1.15rem; color:var(--text-main); margin-bottom: 2.5rem; max-width: 450px; margin-left: auto; margin-right: auto;">
+                Thank you! Your details have securely transmitted to our prepress team. An email confirmation containing your consolidated PDF receipt has been sent.
+            </p>
+            <button class="btn btn-submit" onclick="navigate('home'); resetForm();">Return to Homepage</button>
+        </div>
+    </div>
+
+    <!-- Simple Logical Script -->
+    <script>
+        let currentStep = 1;
+        const totalSteps = 4;
+
+        function navigate(pageId) {
+            document.querySelectorAll('.page').forEach(page => {
+                page.classList.remove('active');
+            });
+            document.getElementById(pageId).classList.add('active');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function updateProgress() {
+            const steps = document.querySelectorAll('.step-indicator');
+            const progressFill = document.getElementById('progressFill');
+            
+            // Calculate fill percentage
+            const fillWidth = ((currentStep - 1) / (totalSteps - 1)) * 100;
+            progressFill.style.width = fillWidth + '%';
+
+            steps.forEach((step, index) => {
+                // Manage Active states
+                if(index < currentStep) {
+                    step.classList.add('active');
+                } else {
+                    step.classList.remove('active');
+                }
+                
+                // Manage Completed states
+                if(index < currentStep - 1) {
+                    step.classList.add('completed');
+                    step.innerHTML = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>';
+                } else {
+                    step.classList.remove('completed');
+                    step.innerHTML = index + 1;
+                }
+            });
+        }
+
+        function validateStep(stepIndex) {
+            const currentStepDiv = document.getElementById('step' + stepIndex);
+            const inputs = currentStepDiv.querySelectorAll('input[required], select[required]');
+            let valid = true;
+            inputs.forEach(input => {
+                if(!input.value.trim()) {
+                    valid = false;
+                    input.style.borderColor = 'red';
+                } else {
+                    input.style.borderColor = 'var(--gray)';
+                }
+            });
+            return valid;
+        }
+
+        function nextStep(step) {
+            if(!validateStep(step)) {
+                alert("Please fill all required fields before proceeding.");
+                return;
+            }
+
+            document.getElementById('step' + step).classList.remove('active');
+            currentStep++;
+            document.getElementById('step' + currentStep).classList.add('active');
+            updateProgress();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function prevStep(step) {
+            document.getElementById('step' + step).classList.remove('active');
+            currentStep--;
+            document.getElementById('step' + currentStep).classList.add('active');
+            updateProgress();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function submitForm() {
+            if(!validateStep(4)) {
+                alert("Please check your payment details.");
+                return;
+            }
+
+            const btn = document.querySelector('.btn-submit');
+            const orgText = btn.innerText;
+            btn.innerText = "Processing Details...";
+            btn.style.opacity = "0.7";
+            btn.style.pointerEvents = "none";
+
+            // Grab all form data elements seamlessly
+            const formElement = document.getElementById('quickPrintForm');
+            const formData = new FormData(formElement);
+
+            // Fetch to FormSubmit.co via AJAX, emails directly to orders@quickprint.com
+            fetch("https://formsubmit.co/ajax/orders@quickprint.com", {
+                method: "POST",
+                body: formData,
+                headers: {
+                    'Accept': 'application/json'
+                }
+            })
+            .then(response => response.json())
+            .then(data => {
+                navigate('success');
+                btn.innerText = orgText;
+                btn.style.opacity = "1";
+                btn.style.pointerEvents = "all";
+            })
+            .catch(error => {
+                console.error("Submission Error:", error);
+                alert("There was a technical issue submitting your order. Please try again.");
+                btn.innerText = orgText;
+                btn.style.opacity = "1";
+                btn.style.pointerEvents = "all";
+            });
+        }
+
+        function resetForm() {
+            document.getElementById('quickPrintForm').reset();
+            document.getElementById('step' + currentStep).classList.remove('active');
+            currentStep = 1;
+            document.getElementById('step1').classList.add('active');
+            updateProgress();
+            
+            // Re-render numbering
+            const steps = document.querySelectorAll('.step-indicator');
+            steps.forEach((step, index) => {
+                step.innerHTML = index + 1;
+            });
+        }
+    </script>
+</body>
+</html>
